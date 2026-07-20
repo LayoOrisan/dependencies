@@ -1,0 +1,80 @@
+---
+- name: Setup Java CI/CD environment
+  hosts: all
+  become: yes
+
+  tasks:
+    # Update package cache
+    - name: Update apt/yum cache
+      ansible.builtin.package:
+        update_cache: yes
+
+    # Install Apache
+    - name: Install Apache HTTP Server
+      ansible.builtin.package:
+        name: "{{ 'httpd' if ansible_os_family == 'RedHat' else 'apache2' }}"
+        state: present
+
+    # Install Nginx
+    - name: Install Nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    # Install Java 21 runtime
+    - name: Install Java 21 runtime
+      ansible.builtin.package:
+        name: "{{ 'java-21-openjdk' if ansible_os_family == 'RedHat' else 'openjdk-21-jdk' }}"
+        state: present
+
+    # Install Maven
+    - name: Install Maven
+      ansible.builtin.package:
+        name: maven
+        state: present
+
+    # Install GitHub CLI
+    - name: Install GitHub CLI
+      ansible.builtin.package:
+        name: gh
+        state: present
+
+    # Install Jenkins
+    - name: Add Jenkins repository key
+      ansible.builtin.apt_key:
+        url: https://pkg.jenkins.io/debian-stable/jenkins.io.key
+        state: present
+      when: ansible_os_family == "Debian"
+
+    - name: Add Jenkins repository
+      ansible.builtin.apt_repository:
+        repo: deb https://pkg.jenkins.io/debian-stable binary/
+        state: present
+      when: ansible_os_family == "Debian"
+
+    - name: Install Jenkins
+      ansible.builtin.package:
+        name: jenkins
+        state: present
+
+    # Install SonarQube (using Docker for simplicity)
+    - name: Install Docker
+      ansible.builtin.package:
+        name: docker
+        state: present
+
+    - name: Start Docker service
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Run SonarQube container
+      community.docker.docker_container:
+        name: sonarqube
+        image: sonarqube:latest
+        state: started
+        restart_policy: always
+        published_ports:
+          - "9000:9000"
+

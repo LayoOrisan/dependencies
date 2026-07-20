@@ -1,0 +1,14 @@
+#!/bin/bash
+
+echo "Updating and Installing Dependencies"
+
+ sudo apt update && sudo apt upgrade -y
+ 
+echsudo apt update && sudo apt upgrade -y
+sudo apt install git docker.io docker-compose-v2 -y
+sudo systemctl start docker
+sudo systemctl enable docker 
+sudo apt install git docker.io docker-compose-v2 -y
+
+ sudo systemctl start docker
+ sudo systemctl enable docker
